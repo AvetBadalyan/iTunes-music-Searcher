@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import Header from '../components/Header';
 import SearchInput from '../components/SearchInput';
 import SongList from '../components/SongList';
@@ -9,22 +10,28 @@ export default function HomePage() {
     setSearchTerm,
     tracks,
     isLoading,
+    isListLoading,
     isLoadingMore,
     error,
     hasMore,
     loadMore,
     isSearching,
     showTrendingLabel,
+    trendingFailed,
     resultCount,
   } = useTracks();
+
+  // The detail page changes the tab title, so set it back when we return.
+  useEffect(() => {
+    document.title = 'iTunes Music Searcher';
+  }, []);
 
   return (
     <div className="home-page">
       <div className="container">
-        <Header />
-      </div>
-
-      <div className="container">
+        <header>
+          <Header />
+        </header>
         <main className="main">
           <section className="hero">
             <h1 className="hero__title">Discover new music every day.</h1>
@@ -43,12 +50,18 @@ export default function HomePage() {
           />
 
           {showTrendingLabel && (
-            <p className="trending-label">Trending right now</p>
+            <h2 className="trending-label">Trending right now</h2>
+          )}
+
+          {trendingFailed && !isSearching && (
+            <p className="trending-error">
+              Trending songs could not be loaded. Try searching instead.
+            </p>
           )}
 
           <SongList
             tracks={tracks}
-            isLoading={isLoading}
+            isLoading={isListLoading}
             hasMore={hasMore}
             isLoadingMore={isLoadingMore}
             onLoadMore={loadMore}

@@ -1,3 +1,5 @@
+import Icon from './Icon'
+
 export default function SearchInput({
 	value,
 	onChange,
@@ -8,10 +10,10 @@ export default function SearchInput({
 	return (
 		<div className="search-input">
 			<div className="search-input__wrapper">
-				<i
-					className="fa-solid fa-magnifying-glass search-input__icon"
-					aria-hidden="true"
-				></i>
+				<Icon
+					name="search"
+					className="search-input__icon"
+				/>
 				<label
 					htmlFor="track-search"
 					className="visually-hidden"
@@ -27,11 +29,11 @@ export default function SearchInput({
 					className="search-input__field"
 					autoComplete="off"
 				/>
-				{isLoading && (
-					<i
-						className="fa-solid fa-spinner fa-spin search-input__spinner"
-						aria-hidden="true"
-					></i>
+				{isLoading && isSearching && (
+					<Icon
+						name="spinner"
+						className="icon--spin search-input__spinner"
+					/>
 				)}
 			</div>
 
@@ -44,6 +46,7 @@ export default function SearchInput({
 						Type at least 2 characters to search
 					</span>
 				)}
+				{isLoading && isSearching && <span className="search-input__hint">Searching...</span>}
 				{isSearching && !isLoading && resultCount === 0 && (
 					<span className="search-input__no-results">No results found</span>
 				)}

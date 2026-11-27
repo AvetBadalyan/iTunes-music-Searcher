@@ -6,8 +6,9 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "vite build",
+		"postbuild": "node -e \"fs.copyFileSync('dist/index.html', 'dist/404.html')\"",
 		"preview": "vite preview",
-		"deploy": "vite build && firebase deploy --only hosting"
+		"deploy": "npm run build && firebase deploy --only hosting"
 	},
 	"dependencies": {
 		"react": "^19.0.0",

@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { fetchTrendingSongs, searchTracks } from '../services/itunes'
 import { useDebounce } from './useDebounce'
+
+const PAGE_SIZE = 50
+const MIN_SEARCH_LENGTH = 2
 
 /**
  * Custom hook for managing track search and trending songs.
@@ -11,97 +14,118 @@ import { useDebounce } from './useDebounce'
  */
 export function useTracks() {
 	const [searchParams, setSearchParams] = useSearchParams()
-	const searchTerm = searchParams.get('q') ?? ''
+	// The input is controlled by local state (instant typing). The URL is only
+	// read once at start and kept up to date for sharing/bookmarking.
+	const [searchTerm, setSearchTermState] = useState(searchParams.get('q') ?? '')
 
-	const setSearchTerm = useCallback(
-		value => {
-			setSearchParams(
-				prev => {
-					const next = new URLSearchParams(prev)
-					if (value) {
-						next.set('q', value)
-					} else {
-						next.delete('q')
-					}
-					return next
-				},
-				{ replace: true }
-			)
-		},
-		[setSearchParams]
-	)
+	function setSearchTerm(value) {
+		setSearchTermState(value)
+		const next = new URLSearchParams(searchParams)
+		if (value) {
+			next.set('q', value)
+		} else {
+			next.delete('q')
+		}
+		// replace: typing should not add a history entry for every keystroke
+		setSearchParams(next, { replace: true })
+	}
 
 	const [tracks, setTracks] = useState([])
 	const [trendingTracks, setTrendingTracks] = useState([])
-	const [isLoading, setIsLoading] = useState(false)
+	const [trendingFailed, setTrendingFailed] = useState(false)
+	const [isTrendingLoading, setIsTrendingLoading] = useState(true)
+	const [isFetching, setIsFetching] = useState(false)
 	const [isLoadingMore, setIsLoadingMore] = useState(false)
 	const [error, setError] = useState(null)
 	const [offset, setOffset] = useState(0)
 	const [hasMore, setHasMore] = useState(false)
 
 	const debouncedSearchTerm = useDebounce(searchTerm, 400)
+	const query = debouncedSearchTerm.trim()
 
 	// Fetch trending songs on mount
 	useEffect(() => {
-		const loadTrending = async () => {
+		let ignore = false
+
+		async function loadTrending() {
 			try {
 				const trending = await fetchTrendingSongs()
+				if (ignore) return
 				setTrendingTracks(trending)
 			} catch (err) {
-				console.error('Failed to load trending songs:', err)
-				// Don't set error state for trending - it's secondary content
+				if (ignore) return
+				// Not shown as a big error: trending is secondary content, search still works
+				setTrendingFailed(true)
+			} finally {
+				if (!ignore) setIsTrendingLoading(false)
 			}
 		}
-
 		loadTrending()
+
+		return () => {
+			ignore = true
+		}
 	}, [])
 
-	// Search when debounced term changes
+	// Search when the debounced term changes
 	useEffect(() => {
-		const performSearch = async () => {
-			if (debouncedSearchTerm.trim().length < 2) {
+		// Set to true by the cleanup when the term changes again, so an older,
+		// slower response cannot overwrite the newer results.
+		let ignore = false
+
+		async function performSearch() {
+			if (query.length < MIN_SEARCH_LENGTH) {
 				setTracks([])
 				setHasMore(false)
 				setOffset(0)
 				setError(null)
+				setIsFetching(false)
 				return
 			}
 
-			setIsLoading(true)
+			setIsFetching(true)
 			setError(null)
 
 			try {
 				const { results, hasMore: more } = await searchTracks(
-					debouncedSearchTerm,
-					0
+					query,
+					0,
+					PAGE_SIZE
 				)
+				if (ignore) return
 				setTracks(results)
 				setHasMore(more)
 				setOffset(0)
+				setIsFetching(false)
 			} catch (err) {
+				if (ignore) return
 				setError('Failed to search tracks. Please try again.')
 				setTracks([])
 				setHasMore(false)
-			} finally {
-				setIsLoading(false)
+				setIsFetching(false)
 			}
 		}
 
 		performSearch()
-	}, [debouncedSearchTerm])
+
+		return () => {
+			ignore = true
+		}
+	}, [query])
 
 	// Load more results
-	const loadMore = useCallback(async () => {
+	async function loadMore() {
 		if (isLoadingMore || !hasMore) return
 
 		setIsLoadingMore(true)
 		setError(null)
-		const nextOffset = offset + 50
+		const nextOffset = offset + PAGE_SIZE
 
 		try {
 			const { results, hasMore: more } = await searchTracks(
-				debouncedSearchTerm,
-				nextOffset
+				query,
+				nextOffset,
+				PAGE_SIZE
 			)
 			setTracks(prev => [...prev, ...results])
 			setHasMore(more)
@@ -112,10 +136,15 @@ export function useTracks() {
 		} finally {
 			setIsLoadingMore(false)
 		}
-	}, [debouncedSearchTerm, offset, hasMore, isLoadingMore])
+	}
 
 	// Determine what to display
-	const isSearching = searchTerm.trim().length >= 2
+	const isSearching = searchTerm.trim().length >= MIN_SEARCH_LENGTH
+	// True while the debounce timer is still running (the user is typing)
+	const isWaitingForDebounce = searchTerm.trim() !== query
+	const isLoading = isSearching && (isFetching || isWaitingForDebounce)
+	// What the song list waits for: the search results, or the trending songs
+	const isListLoading = isSearching ? isLoading : isTrendingLoading
 	const displayTracks = isSearching ? tracks : trendingTracks
 	const showTrendingLabel = !isSearching && trendingTracks.length > 0
 
@@ -124,12 +153,14 @@ export function useTracks() {
 		setSearchTerm,
 		tracks: displayTracks,
 		isLoading,
+		isListLoading,
 		isLoadingMore,
 		error,
 		hasMore: isSearching ? hasMore : false,
 		loadMore,
 		isSearching,
 		showTrendingLabel,
+		trendingFailed,
 		resultCount: isSearching ? tracks.length : 0
 	}
 }

@@ -1,14 +1,15 @@
 import { Component } from 'react'
 import { Link } from 'react-router-dom'
+import Icon from './Icon'
 
 export default class ErrorBoundary extends Component {
 	constructor(props) {
 		super(props)
-		this.state = { hasError: false, error: null }
+		this.state = { hasError: false }
 	}
 
-	static getDerivedStateFromError(error) {
-		return { hasError: true, error }
+	static getDerivedStateFromError() {
+		return { hasError: true }
 	}
 
 	componentDidCatch(error, errorInfo) {
@@ -18,12 +19,12 @@ export default class ErrorBoundary extends Component {
 	render() {
 		if (this.state.hasError) {
 			return (
-				<div className="error-boundary">
+				<main className="error-boundary">
 					<div className="error-boundary__content">
-						<i
-							className="fa-solid fa-triangle-exclamation fa-3x"
-							aria-hidden="true"
-						></i>
+						<Icon
+							name="warning"
+							className="icon--large"
+						/>
 						<h1>Something went wrong</h1>
 						<p>We're sorry, but an unexpected error occurred.</p>
 						<Link
@@ -34,7 +35,7 @@ export default class ErrorBoundary extends Component {
 							Back to Home
 						</Link>
 					</div>
-				</div>
+				</main>
 			)
 		}
 

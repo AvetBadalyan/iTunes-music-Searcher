@@ -1,0 +1,8 @@
+# iTunes Music Searcher
+
+> A small React app for searching the iTunes music catalog. It shows the current top 25 songs, searches by artist, song or album, and plays 30-second previews. All data comes from Apple's public iTunes APIs.
+
+## Pages
+
+- [Home and search](https://itunes-simple-clone-a7486.web.app/): trending songs and a search box. The search term is stored in the `?q=` URL parameter.
+- [Track details](https://itunes-simple-clone-a7486.web.app/track/1): artwork, metadata and preview for one track. The number in the URL is the iTunes track ID.

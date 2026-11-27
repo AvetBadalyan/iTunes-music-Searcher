@@ -48,6 +48,7 @@ debouncing, pagination, and detailed track previews.
 | React Router     | 7       | Client-side routing          |
 | Vite             | 6       | Build tool & dev server      |
 | SCSS             | -       | Styling with variables       |
+| Inline SVG icons | -       | Feather + Simple Icons       |
 | iTunes API       | -       | Music data (no key required) |
 | Firebase Hosting | -       | Deployment                   |
 
@@ -60,6 +61,7 @@ src/
 ├── components/          # Reusable UI components
 │   ├── ErrorBoundary.jsx
 │   ├── Header.jsx
+│   ├── Icon.jsx
 │   ├── SearchInput.jsx
 │   ├── SongCard.jsx
 │   ├── SongCardSkeleton.jsx
@@ -70,6 +72,7 @@ src/
 │   └── useTracks.js
 ├── pages/               # Page components
 │   ├── HomePage.jsx
+│   ├── NotFoundPage.jsx
 │   └── TrackDetailPage.jsx
 ├── services/            # API layer
 │   └── itunes.js
@@ -102,7 +105,7 @@ src/
   - `fetchTrendingSongs()` — RSS feed for top 25
   - `searchTracks(term, offset)` — search with pagination
   - `fetchTrackById(id)` — single track lookup
-  - Utility functions for formatting dates, durations, and artwork URLs
+  - Utility functions for formatting dates, prices, durations, and artwork URLs (WebP at the needed size)
 
 ### Styling
 
@@ -117,7 +120,7 @@ src/
 
 | Area                  | Details                                                                                   |
 | --------------------- | ----------------------------------------------------------------------------------------- |
-| **React 19**          | Functional components, hooks (`useState`, `useEffect`, `useCallback`), custom hooks       |
+| **React 19**          | Functional components, hooks (`useState`, `useEffect`, `useRef`), custom hooks       |
 | **React Router v7**   | `BrowserRouter`, `Routes`, `Route`, `Link`, `useParams`, `useNavigate`, `useSearchParams` |
 | **API Integration**   | `fetch` with async/await, error handling, response normalization, pagination              |
 | **Custom Hooks**      | Encapsulated business logic, reusable stateful logic                                      |
@@ -152,7 +155,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 npm run build
 ```
 
-The optimized bundle is output to the `dist/` folder.
+The optimized bundle is output to the `dist/` folder. A `postbuild` step copies
+`index.html` to `404.html`, so Firebase answers unknown URLs with a real 404
+status while the React app still shows its own "Page not found" screen.
 
 ### Preview Production Build
 
@@ -175,7 +180,7 @@ Requires the [Firebase CLI](https://firebase.google.com/docs/cli) and a prior
 
 ## API Reference
 
-This app uses two public Apple APIs (no authentication required):
+This app uses three public Apple APIs (no authentication required):
 
 - **iTunes Search API** — `https://itunes.apple.com/search`
 - **iTunes Lookup API** — `https://itunes.apple.com/lookup`

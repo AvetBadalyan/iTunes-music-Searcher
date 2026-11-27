@@ -4,17 +4,21 @@
 
 // Colors
 $clr-bg-dark: #1a1a1a;
-$clr-bg-darker: #0d0d0d;
 $clr-border: rgba(255, 255, 255, 0.12);
 $clr-border-light: rgba(255, 255, 255, 0.25);
+$clr-border-strong: rgba(255, 255, 255, 0.5);
 $clr-text-primary: #ffffff;
 $clr-text-secondary: rgba(255, 255, 255, 0.75);
-$clr-text-muted: rgba(255, 255, 255, 0.5);
-$clr-overlay: rgba(0, 0, 0, 0.4);
+$clr-text-muted: rgba(255, 255, 255, 0.6);
+$clr-overlay: rgba(0, 0, 0, 0.65);
 $clr-overlay-hover: rgba(255, 255, 255, 0.08);
-$clr-accent: #fa586a;
+$clr-field: rgba(255, 255, 255, 0.08);
+$clr-field-focus: rgba(255, 255, 255, 0.12);
+$clr-skeleton: rgba(255, 255, 255, 0.1);
+$clr-skeleton-block: rgba(255, 255, 255, 0.05);
+$clr-accent: #d93548; // white text on it has a 4.6:1 contrast (WCAG AA)
+$clr-accent-hover: #c42a3d;
 $clr-error: #ff6b6b;
-$clr-success: #51cf66;
 
 // Typography
 $font-family:
@@ -29,7 +33,6 @@ $fs-lg: 2.4rem; // 24px
 $fs-xl: 3.2rem; // 32px
 $fs-xxl: 4.4rem; // 44px
 
-$fw-normal: 400;
 $fw-medium: 500;
 $fw-semibold: 600;
 $fw-bold: 700;
@@ -46,20 +49,16 @@ $space-xxl: 4.8rem;
 $radius-sm: 0.4rem;
 $radius-md: 0.8rem;
 $radius-lg: 1.2rem;
-$radius-full: 50%;
+
+// Sizes
+$tap-target: 4.4rem; // minimum height of buttons and links
+$card-height: 7.2rem;
+$card-height-mobile: 6.4rem;
 
 // Transitions
-$transition-fast: 0.15s ease;
 $transition-base: 0.2s ease;
-$transition-slow: 0.3s ease;
 
 // Breakpoints
 $bp-desktop: 1080px;
 $bp-mobile: 600px;
 $bp-mobile-sm: 480px;
-
-// Z-index
-$z-base: 1;
-$z-dropdown: 10;
-$z-modal: 100;
-$z-toast: 1000;

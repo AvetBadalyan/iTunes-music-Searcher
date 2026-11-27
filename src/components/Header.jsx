@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Icon from './Icon'
 
 export default function Header() {
 	return (
@@ -7,10 +8,7 @@ export default function Header() {
 			className="header"
 			aria-label="iTunes Music Searcher home"
 		>
-			<i
-				className="fa-brands fa-apple"
-				aria-hidden="true"
-			></i>
+			<Icon name="apple" />
 			<span>Music</span>
 		</Link>
 	)

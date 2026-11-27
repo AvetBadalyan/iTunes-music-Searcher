@@ -1,3 +1,4 @@
+import Icon from './Icon'
 import SongCard from './SongCard'
 import SongCardSkeleton from './SongCardSkeleton'
 
@@ -12,7 +13,10 @@ export default function SongList({
 	// Initial loading — show skeletons.
 	if (isLoading) {
 		return (
-			<div className="song-list">
+			<div
+				className="song-list"
+				aria-busy="true"
+			>
 				{Array.from({ length: 10 }).map((_, index) => (
 					<SongCardSkeleton key={index} />
 				))}
@@ -27,10 +31,7 @@ export default function SongList({
 				className="song-list__error"
 				role="alert"
 			>
-				<i
-					className="fa-solid fa-circle-exclamation"
-					aria-hidden="true"
-				></i>
+				<Icon name="error" />
 				<p>{error}</p>
 			</div>
 		)
@@ -40,14 +41,21 @@ export default function SongList({
 		return null
 	}
 
+	let loadMoreLabel = 'Load More'
+	if (error) {
+		loadMoreLabel = 'Retry'
+	}
+
 	return (
 		<div className="song-list">
-			{tracks.map((track, index) => (
-				<SongCard
-					key={track.trackId || index}
-					track={track}
-				/>
-			))}
+			<ul role="list">
+				{tracks.map((track, index) => (
+					<SongCard
+						key={track.trackId || index}
+						track={track}
+					/>
+				))}
+			</ul>
 
 			{/* Inline error (e.g. a failed "load more") keeps existing results + retry visible. */}
 			{error && (
@@ -55,10 +63,7 @@ export default function SongList({
 					className="song-list__inline-error"
 					role="alert"
 				>
-					<i
-						className="fa-solid fa-circle-exclamation"
-						aria-hidden="true"
-					></i>
+					<Icon name="error" />
 					<span>{error}</span>
 				</div>
 			)}
@@ -66,22 +71,21 @@ export default function SongList({
 			{hasMore && (
 				<div className="song-list__load-more">
 					<button
+						type="button"
 						className="btn btn--secondary"
 						onClick={onLoadMore}
 						disabled={isLoadingMore}
 					>
 						{isLoadingMore ? (
 							<>
-								<i
-									className="fa-solid fa-spinner fa-spin"
-									aria-hidden="true"
-								></i>
+								<Icon
+									name="spinner"
+									className="icon--spin"
+								/>
 								Loading...
 							</>
-						) : error ? (
-							'Retry'
 						) : (
-							'Load More'
+							loadMoreLabel
 						)}
 					</button>
 				</div>

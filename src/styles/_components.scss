@@ -9,6 +9,7 @@
 	justify-content: center;
 	align-items: center;
 	height: 7rem;
+	margin-bottom: $space-md;
 	gap: $space-sm;
 	font-size: $fs-xl;
 	font-weight: $fw-semibold;
@@ -18,10 +19,6 @@
 
 	&:hover {
 		opacity: 0.85;
-	}
-
-	i {
-		font-size: $fs-xl;
 	}
 }
 
@@ -47,17 +44,17 @@
 		left: $space-md;
 		color: $clr-text-muted;
 		font-size: $fs-sm;
+		pointer-events: none; // clicks go through to the input
 	}
 
 	&__field {
 		width: 100%;
 		padding: $space-md $space-md $space-md 4.4rem;
 		font-size: $fs-md;
-		background: rgba(255, 255, 255, 0.08);
+		background: $clr-field;
 		border: 1px solid $clr-border-light;
 		border-radius: $radius-md;
 		color: $clr-text-primary;
-		outline: none;
 		transition:
 			border-color $transition-base,
 			background $transition-base;
@@ -67,8 +64,8 @@
 		}
 
 		&:focus {
-			border-color: rgba(255, 255, 255, 0.5);
-			background: rgba(255, 255, 255, 0.12);
+			border-color: $clr-border-strong;
+			background: $clr-field-focus;
 		}
 	}
 
@@ -123,7 +120,7 @@
 		color: $clr-error;
 		text-align: center;
 
-		i {
+		.icon {
 			font-size: $fs-xl;
 		}
 	}
@@ -145,7 +142,7 @@
 // ============================================
 
 .song-card {
-	height: 7.2rem;
+	height: $card-height;
 	display: flex;
 	align-items: center;
 	background: $clr-overlay;
@@ -161,8 +158,8 @@
 	}
 
 	&__artwork {
-		width: 7.2rem;
-		min-width: 7.2rem;
+		width: $card-height;
+		min-width: $card-height;
 		height: 100%;
 		border-right: 1px solid $clr-border;
 		overflow: hidden;
@@ -174,31 +171,29 @@
 		}
 	}
 
+	// Artist and title: one line each, long text ends with "..."
+	&__artist,
+	&__title {
+		height: 100%;
+		line-height: $card-height; // centers the single line vertically
+		padding: 0 $space-md;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		border-right: 1px solid $clr-border;
+	}
+
 	&__artist {
 		width: 28%;
 		flex-shrink: 0;
-		padding: 0 $space-md;
 		font-weight: $fw-medium;
 		color: $clr-text-primary;
-		border-right: 1px solid $clr-border;
-		height: 100%;
-		display: flex;
-		align-items: center;
-		overflow: hidden;
 	}
 
 	&__title {
 		flex: 1;
 		min-width: 0;
-		padding: 0 $space-md;
 		color: $clr-text-secondary;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		border-right: 1px solid $clr-border;
-		height: 100%;
-		display: flex;
-		align-items: center;
 	}
 
 	&__action {
@@ -211,8 +206,11 @@
 	}
 
 	&__link {
+		display: inline-flex;
+		align-items: center;
+		min-height: $tap-target;
 		font-size: $fs-sm;
-		padding: $space-xs $space-md;
+		padding: 0 $space-md;
 		border: 1px solid $clr-border-light;
 		border-radius: $radius-md;
 		color: $clr-text-secondary;
@@ -221,7 +219,7 @@
 		&:hover {
 			background: $clr-overlay-hover;
 			color: $clr-text-primary;
-			border-color: rgba(255, 255, 255, 0.5);
+			border-color: $clr-border-strong;
 		}
 	}
 
@@ -233,7 +231,7 @@
 		.song-card__artist,
 		.song-card__title,
 		.song-card__action {
-			background: rgba(255, 255, 255, 0.05);
+			background: $clr-skeleton-block;
 		}
 
 		.song-card__artist {
@@ -263,42 +261,49 @@
 		}
 	}
 
-	// Mobile
+	// Mobile: artwork | artist above title | Details button
 	@media (max-width: $bp-mobile) {
 		height: auto;
-		min-height: 6.4rem;
-		flex-wrap: wrap;
+		min-height: $card-height-mobile;
+		display: grid;
+		grid-template-columns: $card-height-mobile minmax(0, 1fr) auto;
+		grid-template-areas:
+			'artwork artist action'
+			'artwork title action';
 
 		&__artwork {
-			width: 6.4rem;
-			min-width: 6.4rem;
-			height: 6.4rem;
+			grid-area: artwork;
+			width: $card-height-mobile;
+			min-width: 0;
+			height: $card-height-mobile;
+		}
+
+		&__artist,
+		&__title {
+			height: auto;
+			line-height: 1.4;
+			padding: 0 $space-sm;
+			border-right: none;
 		}
 
 		&__artist {
-			width: calc(100% - 6.4rem - 9rem);
-			height: 6.4rem;
+			grid-area: artist;
+			align-self: end;
+			width: auto;
 			font-size: $fs-sm;
-			padding: 0 $space-sm;
 		}
 
 		&__title {
-			display: none;
+			grid-area: title;
+			align-self: start;
+			font-size: $fs-sm;
 		}
 
 		&__action {
-			width: 9rem;
-			height: 6.4rem;
-		}
-	}
-
-	@media (max-width: $bp-mobile-sm) {
-		&__artist {
-			width: calc(100% - 6.4rem - 8rem);
-		}
-
-		&__action {
-			width: 8rem;
+			grid-area: action;
+			width: auto;
+			height: auto;
+			padding: 0 $space-sm;
 		}
 	}
 }
@@ -309,6 +314,7 @@
 
 .error-boundary {
 	min-height: 100vh;
+	min-height: 100dvh;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -323,7 +329,7 @@
 		gap: $space-md;
 		color: $clr-text-primary;
 
-		i {
+		.icon {
 			color: $clr-error;
 		}
 

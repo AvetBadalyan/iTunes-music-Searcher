@@ -12,27 +12,29 @@ export function useTrackDetails(trackId) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!trackId) {
-      setError('No track ID provided');
-      setIsLoading(false);
-      return;
-    }
+    // Set to true by the cleanup when trackId changes, so an old response is ignored.
+    let ignore = false;
 
-    const loadTrack = async () => {
+    async function loadTrack() {
       setIsLoading(true);
       setError(null);
 
       try {
         const trackData = await fetchTrackById(trackId);
+        if (ignore) return;
         setTrack(trackData);
       } catch (err) {
+        if (ignore) return;
         setError('Failed to load track details. The track may not exist.');
-      } finally {
-        setIsLoading(false);
       }
-    };
+      setIsLoading(false);
+    }
 
     loadTrack();
+
+    return () => {
+      ignore = true;
+    };
   }, [trackId]);
 
   return { track, isLoading, error };
