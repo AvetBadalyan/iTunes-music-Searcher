@@ -1,8 +1,8 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import ErrorBoundary from './components/ErrorBoundary';
-import HomePage from './pages/HomePage';
-import NotFoundPage from './pages/NotFoundPage';
-import TrackDetailPage from './pages/TrackDetailPage';
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import ErrorBoundary from './components/ErrorBoundary'
+import HomePage from './pages/HomePage'
+import NotFoundPage from './pages/NotFoundPage'
+import TrackDetailPage from './pages/TrackDetailPage'
 
 function App() {
   return (
@@ -15,7 +15,7 @@ function App() {
         </Routes>
       </ErrorBoundary>
     </BrowserRouter>
-  );
+  )
 }
 
-export default App;
+export default App

@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
-import Header from '../components/Header';
-import SearchInput from '../components/SearchInput';
-import SongList from '../components/SongList';
-import { useTracks } from '../hooks/useTracks';
+import { useEffect } from 'react'
+import Header from '../components/Header'
+import SearchInput from '../components/SearchInput'
+import SongList from '../components/SongList'
+import { useTracks } from '../hooks/useTracks'
 
 export default function HomePage() {
   const {
@@ -19,12 +19,12 @@ export default function HomePage() {
     showTrendingLabel,
     trendingFailed,
     resultCount,
-  } = useTracks();
+  } = useTracks()
 
-  // The detail page changes the tab title, so set it back when we return.
+  // The detail page changes the tab title, so reset it when we return here.
   useEffect(() => {
-    document.title = 'iTunes Music Searcher';
-  }, []);
+    document.title = 'iTunes Music Searcher'
+  }, [])
 
   return (
     <div className="home-page">
@@ -70,5 +70,5 @@ export default function HomePage() {
         </main>
       </div>
     </div>
-  );
+  )
 }

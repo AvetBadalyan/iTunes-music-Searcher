@@ -13,13 +13,12 @@ export default function SongList({
 	// Initial loading — show skeletons.
 	if (isLoading) {
 		return (
-			<div
-				className="song-list"
-				aria-busy="true"
-			>
-				{Array.from({ length: 10 }).map((_, index) => (
-					<SongCardSkeleton key={index} />
-				))}
+			<div className="song-list" aria-busy="true">
+				<ul role="list">
+					{Array.from({ length: 10 }).map((_, index) => (
+						<SongCardSkeleton key={index} />
+					))}
+				</ul>
 			</div>
 		)
 	}

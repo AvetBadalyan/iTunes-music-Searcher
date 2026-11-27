@@ -1,41 +1,42 @@
-import { useState, useEffect } from 'react';
-import { fetchTrackById } from '../services/itunes';
+import { useState, useEffect } from 'react'
+import { fetchTrackById } from '../services/itunes'
 
 /**
- * Custom hook for fetching single track details
- * @param {string} trackId - The iTunes track ID
- * @returns {Object} Track details state
+ * Fetches the full details for a single iTunes track by ID.
+ * @param {string} trackId - The iTunes track ID (from URL params)
+ * @returns {{ track, isLoading, error }}
  */
 export function useTrackDetails(trackId) {
-  const [track, setTrack] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [track, setTrack] = useState(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
-    // Set to true by the cleanup when trackId changes, so an old response is ignored.
-    let ignore = false;
+    // Prevents a stale response from overwriting the state if trackId changes
+    // before the previous fetch completes.
+    let ignore = false
 
     async function loadTrack() {
-      setIsLoading(true);
-      setError(null);
+      setIsLoading(true)
+      setError(null)
 
       try {
-        const trackData = await fetchTrackById(trackId);
-        if (ignore) return;
-        setTrack(trackData);
+        const trackData = await fetchTrackById(trackId)
+        if (ignore) return
+        setTrack(trackData)
       } catch (err) {
-        if (ignore) return;
-        setError('Failed to load track details. The track may not exist.');
+        if (ignore) return
+        setError('Failed to load track details. The track may not exist.')
       }
-      setIsLoading(false);
+      setIsLoading(false)
     }
 
-    loadTrack();
+    loadTrack()
 
     return () => {
-      ignore = true;
-    };
-  }, [trackId]);
+      ignore = true
+    }
+  }, [trackId])
 
-  return { track, isLoading, error };
+  return { track, isLoading, error }
 }
