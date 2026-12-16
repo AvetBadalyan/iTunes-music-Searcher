@@ -12,7 +12,6 @@ export default function SongList({
 	error,
 	isSearching,
 }) {
-	// Initial loading — show skeletons.
 	if (isLoading) {
 		return (
 			<div className="song-list" aria-busy="true">

@@ -31,7 +31,6 @@ export async function fetchTrendingSongs() {
 }
 
 /**
- * Search iTunes for tracks matching a text term.
  * The API has no paging (it ignores `offset`) and returns at most 200 results,
  * so callers ask for a bigger `limit` to get more.
  * Returns the tracks and whether the response was full (so more may exist).
@@ -61,9 +60,6 @@ export async function searchTracks(term, limit) {
   return { tracks, hasMore: results.length >= limit }
 }
 
-/**
- * Fetch the full details for a single track by its iTunes ID.
- */
 export async function fetchTrackById(trackId) {
   const url = `${BASE_URL}/lookup?id=${encodeURIComponent(trackId)}`
 
@@ -94,9 +90,6 @@ export function formatDuration(millis) {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`
 }
 
-/**
- * Format a date string from the iTunes API into a readable date.
- */
 export function formatReleaseDate(dateString) {
   if (!dateString) return 'Unavailable'
 

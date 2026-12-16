@@ -21,7 +21,6 @@ export default function TrackDetailPage() {
 		window.scrollTo(0, 0)
 	}, [trackId])
 
-	// Show the song in the browser tab.
 	useEffect(() => {
 		if (track) {
 			document.title = `${track.trackName} - ${track.artistName} | iTunes Music Searcher`

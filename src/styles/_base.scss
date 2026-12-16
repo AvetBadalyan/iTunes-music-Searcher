@@ -51,7 +51,6 @@ input {
 	font-family: inherit;
 }
 
-// Visible keyboard focus on every link, button and input
 :focus-visible {
 	outline: 2px solid $clr-text-primary;
 	outline-offset: 2px;
@@ -76,7 +75,7 @@ input {
 
 .container {
 	width: 80%;
-	max-width: 1200px;
+	max-width: 120rem;
 	margin: 0 auto;
 
 	@media (max-width: $bp-desktop) {
@@ -178,7 +177,6 @@ input {
 	animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
 
-// Users who asked their system for less motion get static loading placeholders
 @media (prefers-reduced-motion: reduce) {
 	.skeleton-pulse,
 	.icon--spin {

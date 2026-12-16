@@ -1,11 +1,6 @@
 import { useState, useEffect } from 'react'
 import { fetchTrackById } from '../services/itunes'
 
-/**
- * Fetches the full details for a single iTunes track by ID.
- * @param {string} trackId - The iTunes track ID (from URL params)
- * @returns {{ track, isLoading, error }}
- */
 export function useTrackDetails(trackId) {
   const [track, setTrack] = useState(null)
   const [isLoading, setIsLoading] = useState(true)

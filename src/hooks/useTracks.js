@@ -9,10 +9,8 @@ const MAX_RESULTS = 200
 const MIN_SEARCH_LENGTH = 2
 
 /**
- * Custom hook for managing track search and trending songs.
  * The search term is stored in the URL (`?q=`) so results survive navigation
  * to a track detail page and back, and are shareable/bookmarkable.
- * @returns {Object} Track state and handlers
  */
 export function useTracks() {
 	const [searchParams, setSearchParams] = useSearchParams()
@@ -39,9 +37,7 @@ export function useTracks() {
 	const [isFetching, setIsFetching] = useState(false)
 	const [isLoadingMore, setIsLoadingMore] = useState(false)
 	const [error, setError] = useState(null)
-	// How many of the fetched results are shown; "Load More" reveals the next page.
 	const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
-	// True once every result the API can give for this query has been fetched
 	const [hasFetchedAll, setHasFetchedAll] = useState(false)
 
 	const debouncedSearchTerm = useDebounce(searchTerm, 400)
@@ -49,7 +45,6 @@ export function useTracks() {
 	// Lets loadMore check that the query has not changed while it was waiting
 	const latestQuery = useRef(query)
 
-	// Fetch trending songs on mount
 	useEffect(() => {
 		let ignore = false
 
@@ -73,7 +68,6 @@ export function useTracks() {
 		}
 	}, [])
 
-	// Search when the debounced term changes
 	useEffect(() => {
 		// Set to true by the cleanup when the term changes again, so an older,
 		// slower response cannot overwrite the newer results.
@@ -150,17 +144,14 @@ export function useTracks() {
 		setIsLoadingMore(false)
 	}
 
-	// Determine what to display
 	const isSearching = searchTerm.trim().length >= MIN_SEARCH_LENGTH
 	// True while the debounce timer is still running (the user is typing)
 	const isWaitingForDebounce = searchTerm.trim() !== query
 	const isLoading = isSearching && (isFetching || isWaitingForDebounce)
-	// What the song list waits for: the search results, or the trending songs
 	const isListLoading = isSearching ? isLoading : isTrendingLoading
 	const displayTracks = isSearching ? tracks.slice(0, visibleCount) : trendingTracks
 	const showTrendingLabel = !isSearching && trendingTracks.length > 0
 
-	// True when the user has loaded more and reached the end of a long list
 	const reachedEnd =
 		isSearching &&
 		!isLoading &&

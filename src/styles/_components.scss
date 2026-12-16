@@ -171,7 +171,6 @@
 		}
 	}
 
-	// Artist and title: one line each, long text ends with "..."
 	&__artist,
 	&__title {
 		height: 100%;
@@ -223,7 +222,6 @@
 		}
 	}
 
-	// Skeleton state
 	&--skeleton {
 		pointer-events: none;
 
@@ -430,7 +428,6 @@
 		text-overflow: ellipsis;
 	}
 
-	// Small pill badge — "Song" or "Music Video"
 	&__type {
 		display: inline-flex;
 		align-items: center;

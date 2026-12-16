@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { FALLBACK_ARTWORK, getArtworkUrl } from '../services/itunes'
 
-// Map the iTunes `kind` field to a human-readable badge label.
 // Trending RSS tracks have no `kind`, so the badge is omitted for them.
 const KIND_LABELS = {
 	song: 'Song',
