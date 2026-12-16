@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Icon from '../components/Icon'
 import { useTrackDetails } from '../hooks/useTrackDetails'
 import {
@@ -13,6 +13,7 @@ import {
 export default function TrackDetailPage() {
 	const { trackId } = useParams()
 	const navigate = useNavigate()
+	const location = useLocation()
 	const { track, isLoading, error } = useTrackDetails(trackId)
 
 	// Start at the top of the page when a track opens (the list page may be scrolled down).
@@ -28,9 +29,11 @@ export default function TrackDetailPage() {
 	}, [track])
 
 	// Go back to the previous page (preserving search results). Fall back to the
-	// home page when there is no history to return to (e.g. a shared deep link).
+	// home page when there is no React Router history to return to (e.g. a shared
+	// deep link opened in a new tab). location.key is 'default' for direct URL
+	// access and a unique string for navigations driven by React Router.
 	function handleGoBack() {
-		if (window.history.length > 1) {
+		if (location.key !== 'default') {
 			navigate(-1)
 		} else {
 			navigate('/')

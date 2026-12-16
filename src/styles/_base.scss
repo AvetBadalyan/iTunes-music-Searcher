@@ -20,7 +20,7 @@ html {
 body {
 	font-family: $font-family;
 	font-size: $fs-base;
-	line-height: 1.5;
+	line-height: $lh-body;
 	color: $clr-text-primary;
 	background-color: $clr-bg-dark;
 	-webkit-font-smoothing: antialiased;

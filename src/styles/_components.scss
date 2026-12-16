@@ -281,7 +281,7 @@
 		&__artist,
 		&__title {
 			height: auto;
-			line-height: 1.4;
+			line-height: $lh-body;
 			padding: 0 $space-sm;
 			border-right: none;
 		}
