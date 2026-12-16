@@ -32,10 +32,11 @@ export async function fetchTrendingSongs() {
 
 /**
  * Search iTunes for tracks matching a text term.
- * Returns the results array and a flag indicating whether more pages exist.
+ * The API has no paging (it ignores `offset`) and returns at most 200 results,
+ * so callers ask for a bigger `limit` to get more.
  */
-export async function searchTracks(term, offset = 0, limit = 50) {
-  const url = `${BASE_URL}/search?term=${encodeURIComponent(term)}&media=music&limit=${limit}&offset=${offset}`
+export async function searchTracks(term, limit) {
+  const url = `${BASE_URL}/search?term=${encodeURIComponent(term)}&media=music&limit=${limit}`
 
   const response = await fetch(url)
 
@@ -45,11 +46,13 @@ export async function searchTracks(term, offset = 0, limit = 50) {
 
   const data = await response.json()
 
-  return {
-    results: data.results || [],
-    // If the API returned a full page, there are likely more results.
-    hasMore: (data.results?.length || 0) >= limit,
-  }
+  // Drop entries without an ID (they cannot link to a detail page) and duplicates.
+  const seen = new Set()
+  return (data.results || []).filter((track) => {
+    if (!track.trackId || seen.has(track.trackId)) return false
+    seen.add(track.trackId)
+    return true
+  })
 }
 
 /**

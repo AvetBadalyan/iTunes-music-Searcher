@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { fetchTrendingSongs, searchTracks } from '../services/itunes'
 import { useDebounce } from './useDebounce'
 
 const PAGE_SIZE = 50
+// The iTunes API never returns more than 200 results for a query
+const MAX_RESULTS = 200
 const MIN_SEARCH_LENGTH = 2
 
 /**
@@ -37,11 +39,15 @@ export function useTracks() {
 	const [isFetching, setIsFetching] = useState(false)
 	const [isLoadingMore, setIsLoadingMore] = useState(false)
 	const [error, setError] = useState(null)
-	const [offset, setOffset] = useState(0)
-	const [hasMore, setHasMore] = useState(false)
+	// How many of the fetched results are shown; "Load More" reveals the next page.
+	const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+	// True once every result the API can give for this query has been fetched
+	const [hasFetchedAll, setHasFetchedAll] = useState(false)
 
 	const debouncedSearchTerm = useDebounce(searchTerm, 400)
 	const query = debouncedSearchTerm.trim()
+	// Lets loadMore check that the query has not changed while it was waiting
+	const latestQuery = useRef(query)
 
 	// Fetch trending songs on mount
 	useEffect(() => {
@@ -73,11 +79,15 @@ export function useTracks() {
 		// slower response cannot overwrite the newer results.
 		let ignore = false
 
+		latestQuery.current = query
+
 		async function performSearch() {
+			setVisibleCount(PAGE_SIZE)
+			setHasFetchedAll(false)
+			setIsLoadingMore(false)
+
 			if (query.length < MIN_SEARCH_LENGTH) {
 				setTracks([])
-				setHasMore(false)
-				setOffset(0)
 				setError(null)
 				setIsFetching(false)
 				return
@@ -87,23 +97,17 @@ export function useTracks() {
 			setError(null)
 
 			try {
-				const { results, hasMore: more } = await searchTracks(
-					query,
-					0,
-					PAGE_SIZE
-				)
+				// Fetch one page first so results appear quickly
+				const results = await searchTracks(query, PAGE_SIZE)
 				if (ignore) return
 				setTracks(results)
-				setHasMore(more)
-				setOffset(0)
-				setIsFetching(false)
+				setHasFetchedAll(results.length < PAGE_SIZE)
 			} catch (err) {
 				if (ignore) return
 				setError('Failed to search tracks. Please try again.')
 				setTracks([])
-				setHasMore(false)
-				setIsFetching(false)
 			}
+			setIsFetching(false)
 		}
 
 		performSearch()
@@ -113,29 +117,37 @@ export function useTracks() {
 		}
 	}, [query])
 
-	// Load more results
+	// Show the next page. The API has no paging (it ignores `offset`), so the
+	// first "Load More" fetches all results once; later clicks only reveal them.
 	async function loadMore() {
-		if (isLoadingMore || !hasMore) return
+		if (hasFetchedAll) {
+			setVisibleCount(count => count + PAGE_SIZE)
+			return
+		}
+		if (isLoadingMore) return
 
+		const requestedQuery = query
 		setIsLoadingMore(true)
 		setError(null)
-		const nextOffset = offset + PAGE_SIZE
 
 		try {
-			const { results, hasMore: more } = await searchTracks(
-				query,
-				nextOffset,
-				PAGE_SIZE
-			)
-			setTracks(prev => [...prev, ...results])
-			setHasMore(more)
-			setOffset(nextOffset)
+			const results = await searchTracks(requestedQuery, MAX_RESULTS)
+			// Ignore the response if the user searched for something else meanwhile
+			if (latestQuery.current !== requestedQuery) return
+			// The API may order the bigger result set differently, so keep the
+			// tracks already on screen in place and append only the new ones.
+			setTracks(prev => {
+				const shownIds = new Set(prev.map(track => track.trackId))
+				return [...prev, ...results.filter(track => !shownIds.has(track.trackId))]
+			})
+			setHasFetchedAll(true)
+			setVisibleCount(count => count + PAGE_SIZE)
 		} catch (err) {
-			// Keep already-loaded tracks and the Load More button so the user can retry.
+			if (latestQuery.current !== requestedQuery) return
+			// Keep the loaded tracks and the button so the user can retry
 			setError('Failed to load more tracks. Please try again.')
-		} finally {
-			setIsLoadingMore(false)
 		}
+		setIsLoadingMore(false)
 	}
 
 	// Determine what to display
@@ -145,7 +157,7 @@ export function useTracks() {
 	const isLoading = isSearching && (isFetching || isWaitingForDebounce)
 	// What the song list waits for: the search results, or the trending songs
 	const isListLoading = isSearching ? isLoading : isTrendingLoading
-	const displayTracks = isSearching ? tracks : trendingTracks
+	const displayTracks = isSearching ? tracks.slice(0, visibleCount) : trendingTracks
 	const showTrendingLabel = !isSearching && trendingTracks.length > 0
 
 	return {
@@ -156,7 +168,7 @@ export function useTracks() {
 		isListLoading,
 		isLoadingMore,
 		error,
-		hasMore: isSearching ? hasMore : false,
+		hasMore: isSearching && (visibleCount < tracks.length || !hasFetchedAll),
 		loadMore,
 		isSearching,
 		showTrendingLabel,

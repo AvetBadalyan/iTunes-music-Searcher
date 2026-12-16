@@ -103,7 +103,7 @@ src/
 
 - **`itunes.js`** — centralized API functions with proper error handling:
   - `fetchTrendingSongs()` — RSS feed for top 25
-  - `searchTracks(term, offset)` — search with pagination
+  - `searchTracks(term, limit)` — search (the API returns at most 200 results)
   - `fetchTrackById(id)` — single track lookup
   - Utility functions for formatting dates, prices, durations, and artwork URLs (WebP at the needed size)
 
