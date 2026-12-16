@@ -1,6 +1,7 @@
 import Icon from './Icon'
 import SongCard from './SongCard'
 import SongCardSkeleton from './SongCardSkeleton'
+import TopResult from './TopResult'
 
 export default function SongList({
 	tracks,
@@ -8,7 +9,8 @@ export default function SongList({
 	hasMore,
 	isLoadingMore,
 	onLoadMore,
-	error
+	error,
+	isSearching,
 }) {
 	// Initial loading — show skeletons.
 	if (isLoading) {
@@ -40,55 +42,66 @@ export default function SongList({
 		return null
 	}
 
+	// When searching, pin the first result as a Top Result card and show the
+	// rest in the normal list below (skipping it to avoid a duplicate row).
+	const topResult = isSearching ? tracks[0] : null
+	const listTracks = topResult ? tracks.slice(1) : tracks
+
 	let loadMoreLabel = 'Load More'
 	if (error) {
 		loadMoreLabel = 'Retry'
 	}
 
 	return (
-		<div className="song-list">
-			<ul role="list">
-				{tracks.map((track, index) => (
-					<SongCard
-						key={track.trackId || index}
-						track={track}
-					/>
-				))}
-			</ul>
+		<>
+			{topResult && <TopResult track={topResult} />}
 
-			{/* Inline error (e.g. a failed "load more") keeps existing results + retry visible. */}
-			{error && (
-				<div
-					className="song-list__inline-error"
-					role="alert"
-				>
-					<Icon name="error" />
-					<span>{error}</span>
+			{listTracks.length > 0 && (
+				<div className="song-list">
+					<ul role="list">
+						{listTracks.map((track, index) => (
+							<SongCard
+								key={track.trackId || index}
+								track={track}
+							/>
+						))}
+					</ul>
+
+					{/* Inline error (e.g. a failed "load more") keeps existing results + retry visible. */}
+					{error && (
+						<div
+							className="song-list__inline-error"
+							role="alert"
+						>
+							<Icon name="error" />
+							<span>{error}</span>
+						</div>
+					)}
+
+					{hasMore && (
+						<div className="song-list__load-more">
+							<button
+								type="button"
+								className="btn btn--secondary"
+								onClick={onLoadMore}
+								disabled={isLoadingMore}
+							>
+								{isLoadingMore ? (
+									<>
+										<Icon
+											name="spinner"
+											className="icon--spin"
+										/>
+										Loading...
+									</>
+								) : (
+									loadMoreLabel
+								)}
+							</button>
+						</div>
+					)}
 				</div>
 			)}
-
-			{hasMore && (
-				<div className="song-list__load-more">
-					<button
-						type="button"
-						className="btn btn--secondary"
-						onClick={onLoadMore}
-						disabled={isLoadingMore}
-					>
-						{isLoadingMore ? (
-							<>
-								<Icon
-									name="spinner"
-									className="icon--spin"
-								/>
-								Loading...
-							</>
-						) : (
-							loadMoreLabel
-						)}
-					</button>
-				</div>
-			)}
-		</div>
+		</>
 	)
 }

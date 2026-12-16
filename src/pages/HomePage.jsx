@@ -19,6 +19,7 @@ export default function HomePage() {
     showTrendingLabel,
     trendingFailed,
     resultCount,
+    reachedEnd,
   } = useTracks()
 
   // The detail page changes the tab title, so reset it when we return here.
@@ -47,6 +48,7 @@ export default function HomePage() {
             isLoading={isLoading}
             resultCount={resultCount}
             isSearching={isSearching}
+            hasError={Boolean(error)}
           />
 
           {showTrendingLabel && (
@@ -66,7 +68,15 @@ export default function HomePage() {
             isLoadingMore={isLoadingMore}
             onLoadMore={loadMore}
             error={error}
+            isSearching={isSearching}
           />
+
+          {reachedEnd && (
+            <p className="end-of-results">
+              End of results. Can't find a song? Try a more specific search,
+              such as adding the song or album name.
+            </p>
+          )}
         </main>
       </div>
     </div>

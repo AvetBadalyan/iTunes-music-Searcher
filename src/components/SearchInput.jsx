@@ -5,7 +5,8 @@ export default function SearchInput({
 	onChange,
 	isLoading,
 	resultCount,
-	isSearching
+	isSearching,
+	hasError
 }) {
 	return (
 		<div className="search-input">
@@ -47,7 +48,7 @@ export default function SearchInput({
 					</span>
 				)}
 				{isLoading && isSearching && <span className="search-input__hint">Searching...</span>}
-				{isSearching && !isLoading && resultCount === 0 && (
+				{isSearching && !isLoading && !hasError && resultCount === 0 && (
 					<span className="search-input__no-results">No results found</span>
 				)}
 				{isSearching && !isLoading && resultCount > 0 && (

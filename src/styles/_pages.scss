@@ -82,6 +82,16 @@
   width: 100%;
 }
 
+.end-of-results {
+  font-size: $fs-sm;
+  color: $clr-text-muted;
+  text-align: center;
+  padding: $space-sm $space-md;
+  background: $clr-overlay;
+  border-radius: $radius-md;
+  max-width: 36rem;
+}
+
 // ============================================
 // TRACK DETAIL PAGE
 // ============================================

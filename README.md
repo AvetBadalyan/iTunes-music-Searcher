@@ -24,8 +24,10 @@ debouncing, pagination, and detailed track previews.
 - **Trending songs on load** — displays Apple Music's top 25 chart via iTunes
   RSS feed
 - **Real-time search** with 400ms debounce — no search button needed
-- **Pagination** — "Load More" fetches the next 50 results using the API's
-  `offset` parameter
+- **Top Result** — the best match is shown as a featured card above the list
+- **Pagination** — 50 results load first; "Load More" fetches the rest once
+  (the API ignores `offset` and returns at most 200 results) and reveals them
+  50 at a time
 - **Track detail page** — high-res artwork (600×600), full metadata, and
   30-second audio preview
 - **URL-driven search** — the search term lives in the URL (`?q=...`), so
@@ -65,7 +67,8 @@ src/
 │   ├── SearchInput.jsx
 │   ├── SongCard.jsx
 │   ├── SongCardSkeleton.jsx
-│   └── SongList.jsx
+│   ├── SongList.jsx
+│   └── TopResult.jsx
 ├── hooks/               # Custom React hooks
 │   ├── useDebounce.js
 │   ├── useTrackDetails.js

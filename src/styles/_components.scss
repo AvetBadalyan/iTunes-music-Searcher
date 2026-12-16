@@ -343,3 +343,109 @@
 		}
 	}
 }
+
+// ============================================
+// TOP RESULT
+// ============================================
+
+.top-result {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: $space-md;
+
+	&__heading {
+		font-size: $fs-sm;
+		color: $clr-text-muted;
+		text-transform: uppercase;
+		font-weight: $fw-medium;
+		letter-spacing: 0.08em;
+	}
+
+	&__card {
+		display: flex;
+		align-items: center;
+		gap: $space-lg;
+		background: $clr-overlay;
+		border: 1px solid $clr-border;
+		border-radius: $radius-lg;
+		padding: $space-lg;
+		transition: background $transition-base;
+
+		&:hover {
+			background: $clr-overlay-hover;
+		}
+
+		@media (max-width: $bp-mobile) {
+			padding: $space-md;
+			gap: $space-md;
+		}
+	}
+
+	&__artwork {
+		width: 16rem;
+		height: 16rem;
+		flex-shrink: 0;
+		border-radius: $radius-md;
+		overflow: hidden;
+		box-shadow: 0 4px 16px $clr-overlay;
+
+		img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+
+		@media (max-width: $bp-mobile) {
+			width: 10rem;
+			height: 10rem;
+		}
+	}
+
+	&__info {
+		display: flex;
+		flex-direction: column;
+		gap: $space-sm;
+		min-width: 0;
+		flex: 1;
+	}
+
+	&__title {
+		font-size: $fs-lg;
+		font-weight: $fw-bold;
+		color: $clr-text-primary;
+		overflow-wrap: anywhere;
+		line-height: $lh-heading;
+
+		@media (max-width: $bp-mobile) {
+			font-size: $fs-md;
+		}
+	}
+
+	&__artist {
+		font-size: $fs-sm;
+		color: $clr-text-secondary;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	// Small pill badge — "Song" or "Music Video"
+	&__type {
+		display: inline-flex;
+		align-items: center;
+		padding: $space-xs $space-sm;
+		font-size: $fs-xs;
+		font-weight: $fw-medium;
+		color: $clr-text-muted;
+		background: $clr-overlay-hover;
+		border-radius: $radius-pill;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		align-self: flex-start;
+	}
+
+	&__btn {
+		align-self: flex-start;
+	}
+}

@@ -4,7 +4,7 @@ import { fetchTrendingSongs, searchTracks } from '../services/itunes'
 import { useDebounce } from './useDebounce'
 
 const PAGE_SIZE = 50
-// The iTunes API never returns more than 200 results for a query
+// The iTunes API never returns more than 200 songs for a query
 const MAX_RESULTS = 200
 const MIN_SEARCH_LENGTH = 2
 
@@ -98,10 +98,10 @@ export function useTracks() {
 
 			try {
 				// Fetch one page first so results appear quickly
-				const results = await searchTracks(query, PAGE_SIZE)
+				const { tracks: results, hasMore } = await searchTracks(query, PAGE_SIZE)
 				if (ignore) return
 				setTracks(results)
-				setHasFetchedAll(results.length < PAGE_SIZE)
+				setHasFetchedAll(!hasMore)
 			} catch (err) {
 				if (ignore) return
 				setError('Failed to search tracks. Please try again.')
@@ -131,7 +131,7 @@ export function useTracks() {
 		setError(null)
 
 		try {
-			const results = await searchTracks(requestedQuery, MAX_RESULTS)
+			const { tracks: results } = await searchTracks(requestedQuery, MAX_RESULTS)
 			// Ignore the response if the user searched for something else meanwhile
 			if (latestQuery.current !== requestedQuery) return
 			// The API may order the bigger result set differently, so keep the
@@ -160,6 +160,14 @@ export function useTracks() {
 	const displayTracks = isSearching ? tracks.slice(0, visibleCount) : trendingTracks
 	const showTrendingLabel = !isSearching && trendingTracks.length > 0
 
+	// True when the user has loaded more and reached the end of a long list
+	const reachedEnd =
+		isSearching &&
+		!isLoading &&
+		hasFetchedAll &&
+		tracks.length > PAGE_SIZE &&
+		visibleCount >= tracks.length
+
 	return {
 		searchTerm,
 		setSearchTerm,
@@ -173,6 +181,7 @@ export function useTracks() {
 		isSearching,
 		showTrendingLabel,
 		trendingFailed,
-		resultCount: isSearching ? tracks.length : 0
+		resultCount: isSearching ? tracks.length : 0,
+		reachedEnd
 	}
 }
